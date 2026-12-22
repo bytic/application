@@ -25,7 +25,7 @@ class RegisterPathsCompilerPass implements CompilerPassInterface
         }
     }
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         $app = $container->get('app');
 
