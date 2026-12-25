@@ -3,6 +3,7 @@
 namespace Nip\Application\Bootstrap\Bootstrapers;
 
 use Nip\Application\Application;
+use Nip\Application\Bundles\BundleKernel;
 use Nip\Config\Config;
 use Nip\Config\Factory;
 use Symfony\Component\Finder\Finder;
@@ -72,7 +73,12 @@ class LoadConfiguration extends AbstractBootstraper
         $files = [];
         $path = method_exists($app, 'configPath') ? $app->configPath() : CONFIG_PATH;
         $configPath = realpath($path);
-        foreach (Finder::create()->files()->name('*.php')->in($configPath) as $file) {
+        $finder = Finder::create()->files()->name('*.php')->in($configPath);
+        if (is_file(BundleKernel::bundlesFile($app))) {
+            // These belong to the Symfony bundles, see RegisterBundles
+            $finder->notPath('/^(bundles\.php$|packages\/)/');
+        }
+        foreach ($finder as $file) {
             $files[basename($file->getRealPath(), '.php')] = $file->getRealPath();
         }
 

@@ -23,10 +23,10 @@ class BindPathsTraitTest extends AbstractTest
         $application = new Application();
         $application->initContainer();
         $application->bindPathsInContainer();
-        self::assertSame($application->basePath(), $application->getContainer()->get('path.base'));
+        self::assertSame($application->basePath(), (string) $application->getContainer()->get('path.base'));
         self::assertSame(
             $application->basePath() . DIRECTORY_SEPARATOR . 'bootstrap',
-            $application->getContainer()->get('path.bootstrap')
+            (string) $application->getContainer()->get('path.bootstrap')
         );
     }
 }

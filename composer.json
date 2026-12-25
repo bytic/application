@@ -32,6 +32,8 @@
     "symfony/http-kernel": "^6.0|^7.0|^8.0"
   },
   "suggest": {
+    "bytic/event-dispatcher": "Shares one event dispatcher between ByTIC packages and Symfony bundles",
+    "symfony/framework-bundle": "Needed by most Symfony bundles, see the README",
     "bytic/http": "Provides the HTTP kernel used by Nip\\Application\\Kernel (needs a version whose kernel accepts plain Symfony requests)",
     "symfony/runtime": "Runs the Symfony-style front controller from stubs/public/index.php"
   },
@@ -41,6 +43,7 @@
     "bytic/debug": "^0.9|^1.0|^2.0",
     "bytic/debugbar": "^0.9|^1.0|^2.0",
     "bytic/dispatcher": "^0.9|^1.0|^2.0",
+    "bytic/event-dispatcher": "^1.0|^2.0",
     "bytic/filesystem": "^0.9|^1.0|^2.0",
     "bytic/http": "^0.9|^1.0|^2.0",
     "bytic/locale": "^0.9|^1.0|^2.0",
@@ -49,6 +52,7 @@
     "bytic/router": "^0.9|^1.0|^2.0",
     "bytic/staging": "^0.9|^1.0|^2.0",
     "bytic/translation": "^0.9|^1.0|^2.0",
+    "symfony/framework-bundle": "^6.4|^7.0|^8.0",
     "phpunit/phpunit": "^7.2|^8.0|^9.0",
     "mockery/mockery": "^1.0"
   }

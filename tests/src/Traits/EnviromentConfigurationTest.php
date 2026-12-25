@@ -25,4 +25,21 @@ class EnviromentConfigurationTest extends AbstractTest
         $application = new Application();
         self::assertSame($application->basePath() . '/.env', $application->environmentFilePath());
     }
+
+    public function testEnvironment()
+    {
+        $previous = $_SERVER['APP_ENV'] ?? null;
+        $_SERVER['APP_ENV'] = 'staging';
+        try {
+            $application = new Application();
+            self::assertSame('staging', $application->environment());
+            self::assertTrue($application->environment('local', 'staging'));
+            self::assertFalse($application->environment(['local', 'prod']));
+        } finally {
+            unset($_SERVER['APP_ENV']);
+            if ($previous !== null) {
+                $_SERVER['APP_ENV'] = $previous;
+            }
+        }
+    }
 }

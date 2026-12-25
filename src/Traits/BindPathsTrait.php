@@ -30,6 +30,39 @@ trait BindPathsTrait
     protected $storagePath;
 
     /**
+     * The application paths by the name they have in the container.
+     *
+     * @return array<string, string>
+     */
+    public function getPathParameters(): array
+    {
+        return [
+            'path' => $this->path(),
+            'path.base' => $this->basePath(),
+            'path.lang' => $this->langPath(),
+            'path.config' => $this->configPath(),
+            'path.public' => $this->publicPath(),
+            'path.storage' => $this->storagePath(),
+            'path.database' => $this->databasePath(),
+            'path.resources' => $this->resourcePath(),
+            'path.bootstrap' => $this->bootstrapPath(),
+        ];
+    }
+
+    /**
+     * Sets the paths in the container. Names that are already taken are kept.
+     */
+    public function bindPathsInContainer(): void
+    {
+        $container = $this->getContainer();
+        foreach ($this->getPathParameters() as $name => $path) {
+            if (!$container->has($name)) {
+                $container->setParameter($name, $path);
+            }
+        }
+    }
+
+    /**
      * Set the base path for the application.
      *
      * @param string $basePath

@@ -55,3 +55,47 @@ $kernel->terminate($request, $response);
 ```
 
 Existing front controllers that call `Nip\Http\Kernel\Kernel` directly keep working.
+
+## Symfony bundles
+
+Bundles are set up as in a Symfony application. List them in `config/bundles.php`:
+
+```php
+return [
+    Symfony\Bundle\FrameworkBundle\FrameworkBundle::class => ['all' => true],
+    Symfony\Bundle\MonologBundle\MonologBundle::class => ['all' => true],
+];
+```
+
+and configure them in `config/packages/*.php` (or `.yaml`, with `symfony/yaml` installed). Files in
+`config/packages/{APP_ENV}/` are only loaded for that environment. Most bundles need FrameworkBundle.
+
+```php
+// config/packages/framework.php
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+return static function (ContainerConfigurator $container): void {
+    $container->extension('framework', [
+        'secret' => '%env(APP_SECRET)%',
+        'http_method_override' => false,
+        'handle_all_throwables' => true,
+    ]);
+};
+```
+
+A Symfony kernel then builds the container and the ByTIC container works on top of it, so service providers keep
+working. With `bytic/event-dispatcher`, bundles and ByTIC packages share one event dispatcher. Without
+`config/bundles.php` nothing changes.
+
+The container is compiled into `storage/cache/symfony/{APP_ENV}`. Unless `APP_DEBUG` is on, delete that directory when
+the bundles or their configuration change, for example on each deployment.
+
+Things to know:
+
+- `router` is the ByTIC router, so `framework.router` cannot be used.
+- `framework.translator` is off by default, because `bytic/translation` provides `translator`.
+- Exceptions are logged and rendered by the ByTIC HTTP kernel, not by FrameworkBundle.
+- `kernel.controller`, `kernel.controller_arguments` and `kernel.view` are not dispatched. Bundle features that depend
+  on them, such as controller attributes, do not work.
+- Services of ByTIC service providers cannot be injected into bundle services. The application itself can, as `app`.
+- Commands of bundles are not added to the ByTIC console.
