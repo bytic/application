@@ -7,6 +7,7 @@ use Nip\Application\Bootstrap\Bootstrapers\HandleExceptions;
 use Nip\Application\Bootstrap\Bootstrapers\LoadConfiguration;
 use Nip\Application\Bootstrap\Bootstrapers\LoadEnvironmentVariables;
 use Nip\Application\Bootstrap\Bootstrapers\RegisterContainer;
+use Nip\Application\Bootstrap\Bootstrapers\RegisterHttpKernel;
 use Nip\Application\Bootstrap\Bootstrapers\RegisterProviders;
 use Nip\Application\Bootstrap\Bootstrapers\SetupAutoloader;
 
@@ -30,6 +31,7 @@ trait CoreBootstrapersTrait
             HandleExceptions::class,
             RegisterProviders::class,
             SetupAutoloader::class,
+            RegisterHttpKernel::class,
             BootProviders::class,
         ];
     }
