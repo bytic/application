@@ -11,7 +11,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 trait ExecutionTrait
 {
-
     /**
      * The array of terminating callbacks.
      *
