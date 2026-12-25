@@ -27,22 +27,28 @@
   },
   "require": {
     "bytic/dotenv": "^4.0",
-    "bytic/container": "^1.0|^2.0"
+    "bytic/container": "^1.0|^2.0",
+    "symfony/http-foundation": "^6.0|^7.0|^8.0",
+    "symfony/http-kernel": "^6.0|^7.0|^8.0"
+  },
+  "suggest": {
+    "bytic/http": "Provides the HTTP kernel used by Nip\\Application\\Kernel (needs a version whose kernel accepts plain Symfony requests)",
+    "symfony/runtime": "Runs the Symfony-style front controller from stubs/public/index.php"
   },
   "require-dev": {
-    "bytic/config": "^0.9|^1.0",
-    "bytic/database": "^0.9|^1.0",
-    "bytic/debug": "^0.9|^1.0",
-    "bytic/debugbar": "^0.9|^1.0",
-    "bytic/dispatcher": "^0.9|^1.0",
-    "bytic/filesystem": "^0.9|^1.0",
-    "bytic/http": "^0.9|^1.0",
-    "bytic/locale": "^0.9|^1.0",
-    "bytic/mail": "^0.9|^1.0",
-    "bytic/mvc": "^0.9|^1.0",
-    "bytic/router": "^0.9|^1.0",
-    "bytic/staging": "^0.9|^1.0",
-    "bytic/translation": "^0.9|^1.0",
+    "bytic/config": "^0.9|^1.0|^2.0",
+    "bytic/database": "^0.9|^1.0|^2.0",
+    "bytic/debug": "^0.9|^1.0|^2.0",
+    "bytic/debugbar": "^0.9|^1.0|^2.0",
+    "bytic/dispatcher": "^0.9|^1.0|^2.0",
+    "bytic/filesystem": "^0.9|^1.0|^2.0",
+    "bytic/http": "^0.9|^1.0|^2.0",
+    "bytic/locale": "^0.9|^1.0|^2.0",
+    "bytic/mail": "^0.9|^1.0|^2.0",
+    "bytic/mvc": "^0.9|^1.0|^2.0",
+    "bytic/router": "^0.9|^1.0|^2.0",
+    "bytic/staging": "^0.9|^1.0|^2.0",
+    "bytic/translation": "^0.9|^1.0|^2.0",
     "phpunit/phpunit": "^7.2|^8.0|^9.0",
     "mockery/mockery": "^1.0"
   }

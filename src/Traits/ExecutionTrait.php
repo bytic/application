@@ -73,7 +73,26 @@ trait ExecutionTrait
     public function terminate()
     {
         foreach ($this->terminatingCallbacks as $terminating) {
-            $this->call($terminating);
+            $this->callTerminating($terminating);
         }
+    }
+
+    /**
+     * @param callable|string $callback A callable, or the id of an invokable service
+     * @return void
+     */
+    protected function callTerminating($callback)
+    {
+        // Applications may provide their own call() method
+        if (method_exists($this, 'call')) {
+            $this->call($callback);
+            return;
+        }
+
+        if (is_string($callback) && !is_callable($callback)) {
+            $callback = $this->get($callback);
+        }
+
+        call_user_func($callback);
     }
 }
