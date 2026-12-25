@@ -76,7 +76,7 @@ class LoadConfiguration extends AbstractBootstraper
         $finder = Finder::create()->files()->name('*.php')->in($configPath);
         if (is_file(BundleKernel::bundlesFile($app))) {
             // These belong to the Symfony bundles, see RegisterBundles
-            $finder->notPath('/^(bundles\.php$|packages\/)/');
+            $finder->notPath('/^(bundles\.php$|routes\.php$|packages\/|routes\/)/');
         }
         foreach ($finder as $file) {
             $files[basename($file->getRealPath(), '.php')] = $file->getRealPath();

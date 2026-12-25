@@ -12,7 +12,6 @@ use Nip\Container\Container;
 use Nip\Http\Kernel\Kernel as HttpKernel;
 use Nip\Router\Router;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -105,20 +104,6 @@ class RegisterBundlesTest extends AbstractTest
         self::assertSame('UTC', $app->get('config')->get('app.timezone'));
         self::assertFalse($app->get('config')->has('bundles'));
         self::assertFalse($app->get('config')->has('framework'));
-    }
-
-    public function testFrameworkRouterIsRefused()
-    {
-        file_put_contents(
-            $this->basePath . '/config/packages/router.php',
-            '<?php return static function ('
-            . '\\Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator $c) {'
-            . '$c->extension("framework", ["router" => ["resource" => "x", "utf8" => true]]); };'
-        );
-
-        $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('framework.router');
-        $this->bootstrapBundles();
     }
 
     public function testNothingChangesWithoutBundles()

@@ -90,12 +90,40 @@ working. With `bytic/event-dispatcher`, bundles and ByTIC packages share one eve
 The container is compiled into `storage/cache/symfony/{APP_ENV}`. Unless `APP_DEBUG` is on, delete that directory when
 the bundles or their configuration change, for example on each deployment.
 
-Things to know:
+### Symfony routes
 
-- `router` is the ByTIC router, so `framework.router` cannot be used.
+Routing works when `bytic/router` is installed and `framework.router` is configured:
+
+```php
+$container->extension('framework', [
+    // ...
+    'router' => ['utf8' => true],
+]);
+```
+
+Symfony routes are loaded from `config/routes/*`, `config/routes/{APP_ENV}/*` and `config/routes.php` (or `.yaml`):
+
+```php
+// config/routes/controllers.php
+return static function (RoutingConfigurator $routes): void {
+    $routes->import('../../src/Controller/', 'attribute');
+};
+```
+
+There is one router. It has these routes and the ByTIC ones from `routes.php`, so either side can generate URLs for the
+other. ByTIC routes are matched first, and win when two routes have the same name. All requests go through the same
+middleware as before. After it, a route with a `_controller` runs that Symfony controller, and other routes go to the
+ByTIC dispatcher.
+
+Symfony's redirect between `/path` and `/path/` is not done, as the ByTIC router does not have it. The compiled routes
+are stored with the container, see above. `config/routes.php` and `config/routes/` are not loaded as configuration when
+`config/bundles.php` exists.
+
+### Things to know
+
 - `framework.translator` is off by default, because `bytic/translation` provides `translator`.
 - Exceptions are logged and rendered by the ByTIC HTTP kernel, not by FrameworkBundle.
-- `kernel.controller`, `kernel.controller_arguments` and `kernel.view` are not dispatched. Bundle features that depend
-  on them, such as controller attributes, do not work.
+- `kernel.controller`, `kernel.controller_arguments` and `kernel.view` are dispatched for Symfony controllers only, not
+  for ByTIC ones.
 - Services of ByTIC service providers cannot be injected into bundle services. The application itself can, as `app`.
 - Commands of bundles are not added to the ByTIC console.

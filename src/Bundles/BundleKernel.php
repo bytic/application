@@ -8,6 +8,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Routing\RouteCollection;
 
 /**
  * Builds the service container from Symfony bundles.
@@ -54,6 +55,36 @@ class BundleKernel extends Kernel
         }
     }
 
+    /**
+     * Loads the Symfony routes: config/routes/{environment}/*, config/routes/* and config/routes.*.
+     */
+    public function loadRoutes(LoaderInterface $loader): RouteCollection
+    {
+        $collection = new RouteCollection();
+        $path = $this->app->configPath() . '/routes';
+        foreach ([$path . '/' . $this->environment, $path] as $directory) {
+            if (is_dir($directory)) {
+                $this->importRoutes($collection, $loader, $directory . '/*.{php,yaml,yml}', 'glob');
+            }
+        }
+        foreach (['php', 'yaml', 'yml'] as $extension) {
+            if (is_file($path . '.' . $extension)) {
+                $this->importRoutes($collection, $loader, $path . '.' . $extension);
+            }
+        }
+
+        return $collection;
+    }
+
+    private function importRoutes(
+        RouteCollection $collection,
+        LoaderInterface $loader,
+        string $resource,
+        ?string $type = null
+    ): void {
+        $collection->addCollection($loader->getResolver()->resolve($resource, $type)->load($resource, $type));
+    }
+
     public function getProjectDir(): string
     {
         return $this->app->basePath();
@@ -74,11 +105,16 @@ class BundleKernel extends Kernel
         $container->register('app', get_class($this->app))->setSynthetic(true)->setPublic(true);
 
         if ($container->hasExtension('framework')) {
-            // bytic/translation has its own "translator". The application can still turn this one on.
-            $container->prependExtensionConfig('framework', ['translator' => ['enabled' => false]]);
+            $container->prependExtensionConfig('framework', [
+                // bytic/translation has its own "translator". The application can still turn this one on.
+                'translator' => ['enabled' => false],
+                // Used when the application has a "router" configuration, as in Symfony
+                'router' => ['enabled' => false, 'resource' => 'kernel::loadRoutes', 'type' => 'service'],
+            ]);
         }
 
         $container->addCompilerPass(new ByticServicesPass());
+        $container->addCompilerPass(new RouterPass());
         if (class_exists(EventDispatcherPass::class)) {
             $container->addCompilerPass(new EventDispatcherPass());
         }
