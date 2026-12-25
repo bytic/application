@@ -123,7 +123,9 @@ are stored with the container, see above. `config/routes.php` and `config/routes
 
 - `framework.translator` is off by default, because `bytic/translation` provides `translator`.
 - Exceptions are logged and rendered by the ByTIC HTTP kernel, not by FrameworkBundle.
-- `kernel.controller`, `kernel.controller_arguments` and `kernel.view` are dispatched for Symfony controllers only, not
-  for ByTIC ones.
+- `kernel.controller`, `kernel.controller_arguments` and `kernel.view` are dispatched for Symfony controllers, and for
+  ByTIC ones with a version of `bytic/dispatcher` that supports it.
+- ByTIC controllers can be services, with autowiring. Those that extend `Nip\Controllers\Controller` are made public
+  and not shared, so that each call gets a new one.
 - Services of ByTIC service providers cannot be injected into bundle services. The application itself can, as `app`.
 - Commands of bundles are not added to the ByTIC console.

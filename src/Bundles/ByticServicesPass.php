@@ -2,6 +2,7 @@
 
 namespace Nip\Application\Bundles;
 
+use Nip\Controllers\Controller;
 use Nip\Http\RequestStack;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -29,6 +30,14 @@ class ByticServicesPass implements CompilerPassInterface
                 $container->hasAlias($id)
                     ? $container->getAlias($id)->setPublic(true)
                     : $container->getDefinition($id)->setPublic(true);
+            }
+        }
+
+        // ByTIC controllers keep the request and the response, so each call needs a new one
+        foreach ($container->getDefinitions() as $id => $definition) {
+            $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $id);
+            if (!$definition->isAbstract() && is_string($class) && is_subclass_of($class, Controller::class)) {
+                $definition->setShared(false)->setPublic(true);
             }
         }
     }
