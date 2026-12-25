@@ -36,7 +36,12 @@ class ByticServicesPass implements CompilerPassInterface
         // ByTIC controllers keep the request and the response, so each call needs a new one
         foreach ($container->getDefinitions() as $id => $definition) {
             $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $id);
-            if (!$definition->isAbstract() && is_string($class) && is_subclass_of($class, Controller::class)) {
+            if ($definition->isAbstract() || !is_string($class)) {
+                continue;
+            }
+            // Null for classes that need a package that is not installed
+            $reflection = $container->getReflectionClass($class, false);
+            if ($reflection !== null && $reflection->isSubclassOf(Controller::class)) {
                 $definition->setShared(false)->setPublic(true);
             }
         }

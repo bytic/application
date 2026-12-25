@@ -116,8 +116,8 @@ middleware as before. After it, a route with a `_controller` runs that Symfony c
 ByTIC dispatcher.
 
 Symfony's redirect between `/path` and `/path/` is not done, as the ByTIC router does not have it. The compiled routes
-are stored with the container, see above. `config/routes.php` and `config/routes/` are not loaded as configuration when
-`config/bundles.php` exists.
+are stored with the container, see above. When `config/bundles.php` exists, `config/routes.php`, `config/routes/` and
+the `config/reference.php` that Symfony generates are not loaded as configuration.
 
 ### Things to know
 
