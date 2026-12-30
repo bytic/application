@@ -33,6 +33,10 @@ class ByticServicesPass implements CompilerPassInterface
             }
         }
 
+        if (!class_exists(Controller::class)) {
+            return;
+        }
+
         // ByTIC controllers keep the request and the response, so each call needs a new one
         foreach ($container->getDefinitions() as $id => $definition) {
             $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $id);
