@@ -27,6 +27,6 @@ class HandleExceptions extends AbstractBootstraper
         }
 
         $handler = \Symfony\Component\ErrorHandler\ErrorHandler::register(null, false);
-        $handler->throwAt(E_ALL & ~(E_STRICT | E_NOTICE | E_WARNING | E_USER_WARNING), true);
+        $handler->throwAt(E_ALL & ~(E_NOTICE | E_WARNING | E_USER_WARNING), true);
     }
 }

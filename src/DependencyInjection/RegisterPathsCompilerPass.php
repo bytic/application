@@ -29,14 +29,8 @@ class RegisterPathsCompilerPass implements CompilerPassInterface
     {
         $app = $container->get('app');
 
-        $container->setParameter('path', $app->path());
-        $container->setParameter('path.base', $app->basePath());
-        $container->setParameter('path.lang', $app->langPath());
-        $container->setParameter('path.config', $app->configPath());
-        $container->setParameter('path.public', $app->publicPath());
-        $container->setParameter('path.storage', $app->storagePath());
-        $container->setParameter('path.database', $app->databasePath());
-        $container->setParameter('path.resources', $app->resourcePath());
-        $container->setParameter('path.bootstrap', $app->bootstrapPath());
+        foreach ($app->getPathParameters() as $name => $path) {
+            $container->setParameter($name, $path);
+        }
     }
 }

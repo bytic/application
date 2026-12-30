@@ -55,3 +55,77 @@ $kernel->terminate($request, $response);
 ```
 
 Existing front controllers that call `Nip\Http\Kernel\Kernel` directly keep working.
+
+## Symfony bundles
+
+Bundles are set up as in a Symfony application. List them in `config/bundles.php`:
+
+```php
+return [
+    Symfony\Bundle\FrameworkBundle\FrameworkBundle::class => ['all' => true],
+    Symfony\Bundle\MonologBundle\MonologBundle::class => ['all' => true],
+];
+```
+
+and configure them in `config/packages/*.php` (or `.yaml`, with `symfony/yaml` installed). Files in
+`config/packages/{APP_ENV}/` are only loaded for that environment. Most bundles need FrameworkBundle.
+
+```php
+// config/packages/framework.php
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+return static function (ContainerConfigurator $container): void {
+    $container->extension('framework', [
+        'secret' => '%env(APP_SECRET)%',
+        'http_method_override' => false,
+        'handle_all_throwables' => true,
+    ]);
+};
+```
+
+A Symfony kernel then builds the container and the ByTIC container works on top of it, so service providers keep
+working. With `bytic/event-dispatcher`, bundles and ByTIC packages share one event dispatcher. Without
+`config/bundles.php` nothing changes.
+
+The container is compiled into `storage/cache/symfony/{APP_ENV}`. Unless `APP_DEBUG` is on, delete that directory when
+the bundles or their configuration change, for example on each deployment.
+
+### Symfony routes
+
+Routing works when `bytic/router` is installed and `framework.router` is configured:
+
+```php
+$container->extension('framework', [
+    // ...
+    'router' => ['utf8' => true],
+]);
+```
+
+Symfony routes are loaded from `config/routes/*`, `config/routes/{APP_ENV}/*` and `config/routes.php` (or `.yaml`):
+
+```php
+// config/routes/controllers.php
+return static function (RoutingConfigurator $routes): void {
+    $routes->import('../../src/Controller/', 'attribute');
+};
+```
+
+There is one router. It has these routes and the ByTIC ones from `routes.php`, so either side can generate URLs for the
+other. ByTIC routes are matched first, and win when two routes have the same name. All requests go through the same
+middleware as before. After it, a route with a `_controller` runs that Symfony controller, and other routes go to the
+ByTIC dispatcher.
+
+Symfony's redirect between `/path` and `/path/` is not done, as the ByTIC router does not have it. The compiled routes
+are stored with the container, see above. When `config/bundles.php` exists, `config/routes.php`, `config/routes/` and
+the `config/reference.php` that Symfony generates are not loaded as configuration.
+
+### Things to know
+
+- `framework.translator` is off by default, because `bytic/translation` provides `translator`.
+- Exceptions are logged and rendered by the ByTIC HTTP kernel, not by FrameworkBundle.
+- `kernel.controller`, `kernel.controller_arguments` and `kernel.view` are dispatched for Symfony controllers, and for
+  ByTIC ones with a version of `bytic/dispatcher` that supports it.
+- ByTIC controllers can be services, with autowiring. Those that extend `Nip\Controllers\Controller` are made public
+  and not shared, so that each call gets a new one.
+- Services of ByTIC service providers cannot be injected into bundle services. The application itself can, as `app`.
+- Commands of bundles are not added to the ByTIC console.
