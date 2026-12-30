@@ -1,6 +1,14 @@
 # Changelog
 
-## 2.0.0 - Unreleased
+## 2.1.0 - Unreleased
+
+### Added
+
+- The services `twig`, `form.factory` and `validator` of Symfony bundles are available as `bundles.twig`,
+  `bundles.form.factory` and `bundles.validator`. `bytic/view` and `bytic/form` use them.
+- With `bytic/form` 2.2, the forms of FrameworkBundle accept the request of ByTIC controllers.
+
+## 2.0.0 - 2026-12-30
 
 ### Added
 

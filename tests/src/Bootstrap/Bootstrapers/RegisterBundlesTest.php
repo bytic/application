@@ -85,6 +85,23 @@ class RegisterBundlesTest extends AbstractTest
         self::assertSame($service, $app->get('demo.private'));
     }
 
+    public function testServicesForFormsAndViewsAreAvailable()
+    {
+        file_put_contents($this->basePath . '/config/bundles.php', '<?php return [
+            Symfony\Bundle\FrameworkBundle\FrameworkBundle::class => ["all" => true],
+            Symfony\Bundle\TwigBundle\TwigBundle::class => ["all" => true],
+        ];');
+        $app = $this->bootstrapBundles();
+
+        self::assertInstanceOf(\Twig\Environment::class, $app->get('bundles.twig'));
+        self::assertInstanceOf(\Symfony\Component\Form\FormFactoryInterface::class, $app->get('bundles.form.factory'));
+        self::assertInstanceOf(
+            \Symfony\Component\Validator\Validator\ValidatorInterface::class,
+            $app->get('bundles.validator')
+        );
+        self::assertFalse($app->has('twig'));
+    }
+
     public function testCompiledContainerIsReused()
     {
         $this->bootstrapBundles();

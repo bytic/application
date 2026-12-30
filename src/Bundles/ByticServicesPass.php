@@ -3,7 +3,9 @@
 namespace Nip\Application\Bundles;
 
 use Nip\Controllers\Controller;
+use Nip\Form\Symfony\Extension\RequestHandler;
 use Nip\Http\RequestStack;
+use Symfony\Component\DependencyInjection\Alias;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -31,6 +33,20 @@ class ByticServicesPass implements CompilerPassInterface
                     ? $container->getAlias($id)->setPublic(true)
                     : $container->getDefinition($id)->setPublic(true);
             }
+        }
+
+        // Forms and views use these services of the bundles, which are private in Symfony. They get names of
+        // their own, so that services of the application with Symfony's names keep working.
+        foreach (['twig', 'form.factory', 'validator'] as $id) {
+            if ($container->has($id)) {
+                $container->setAlias('bundles.' . $id, new Alias($id, true));
+            }
+        }
+
+        // Symfony forms also accept the request of ByTIC controllers
+        $handler = 'form.type_extension.form.request_handler';
+        if ($container->hasDefinition($handler) && class_exists(RequestHandler::class)) {
+            $container->getDefinition($handler)->setClass(RequestHandler::class)->setArguments([]);
         }
 
         if (!class_exists(Controller::class)) {
