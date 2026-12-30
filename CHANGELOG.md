@@ -1,6 +1,14 @@
 # Changelog
 
-## 2.1.0 - Unreleased
+## 2.2.0 - Unreleased
+
+### Added
+
+- `bundles.messenger.default_bus` and `bundles.notifier`, for `bytic/queue` and `bytic/notifier`.
+- With FrameworkBundle, Symfony Messenger runs the jobs of `bytic/queue` 1.1, and Symfony Scheduler the events of
+  `bytic/scheduler` 2.1.
+
+## 2.1.0 - 2026-12-30
 
 ### Added
 

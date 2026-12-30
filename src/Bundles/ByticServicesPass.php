@@ -35,9 +35,9 @@ class ByticServicesPass implements CompilerPassInterface
             }
         }
 
-        // Forms and views use these services of the bundles, which are private in Symfony. They get names of
+        // Forms, views, queues and notifications use these services of the bundles, which are private in Symfony. They get names of
         // their own, so that services of the application with Symfony's names keep working.
-        foreach (['twig', 'form.factory', 'validator'] as $id) {
+        foreach (['twig', 'form.factory', 'validator', 'messenger.default_bus', 'notifier'] as $id) {
             if ($container->has($id)) {
                 $container->setAlias('bundles.' . $id, new Alias($id, true));
             }
