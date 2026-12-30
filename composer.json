@@ -26,6 +26,7 @@
     }
   },
   "require": {
+    "php": "^8.2",
     "bytic/dotenv": "^4.0",
     "bytic/container": "^1.0|^2.0",
     "symfony/http-foundation": "^6.0|^7.0|^8.0",
