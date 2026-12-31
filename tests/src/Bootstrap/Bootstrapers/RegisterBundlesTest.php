@@ -102,6 +102,24 @@ class RegisterBundlesTest extends AbstractTest
         self::assertFalse($app->has('twig'));
     }
 
+    public function testServicesForQueuesAndNotificationsAreAvailable()
+    {
+        file_put_contents(
+            $this->basePath . '/config/packages/messenger.php',
+            '<?php use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+            return static function (ContainerConfigurator $container) {
+                $container->extension("framework", ["messenger" => true, "notifier" => true]);
+            };'
+        );
+        $app = $this->bootstrapBundles();
+
+        self::assertInstanceOf(
+            \Symfony\Component\Messenger\MessageBusInterface::class,
+            $app->get('bundles.messenger.default_bus')
+        );
+        self::assertInstanceOf(\Symfony\Component\Notifier\NotifierInterface::class, $app->get('bundles.notifier'));
+    }
+
     public function testCompiledContainerIsReused()
     {
         $this->bootstrapBundles();

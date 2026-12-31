@@ -3,12 +3,17 @@
 namespace Nip\Application\Bundles;
 
 use ByTIC\EventDispatcher\DependencyInjection\EventDispatcherPass;
+use ByTIC\Queue\Messenger\JobMessageHandler;
+use Bytic\Scheduler\Symfony\EventMessageHandler;
+use Bytic\Scheduler\Symfony\EventScheduleProvider;
 use Nip\Application\Application;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Scheduler\ScheduleProviderInterface;
 
 /**
  * Builds the service container from Symfony bundles.
@@ -113,10 +118,29 @@ class BundleKernel extends Kernel
             ]);
         }
 
+        $this->registerPackages($container);
+
         $container->addCompilerPass(new ByticServicesPass());
         $container->addCompilerPass(new RouterPass());
         if (class_exists(EventDispatcherPass::class)) {
             $container->addCompilerPass(new EventDispatcherPass());
+        }
+    }
+
+    /**
+     * Lets Symfony Messenger run the jobs of bytic/queue, and Symfony Scheduler the events of bytic/scheduler.
+     */
+    private function registerPackages(ContainerBuilder $container): void
+    {
+        $services = [
+            JobMessageHandler::class => MessageBusInterface::class,
+            EventMessageHandler::class => MessageBusInterface::class,
+            EventScheduleProvider::class => ScheduleProviderInterface::class,
+        ];
+        foreach ($services as $class => $needs) {
+            if (interface_exists($needs) && class_exists($class)) {
+                $container->register($class, $class)->setAutoconfigured(true);
+            }
         }
     }
 
