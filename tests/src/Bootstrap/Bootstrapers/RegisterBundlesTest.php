@@ -120,6 +120,29 @@ class RegisterBundlesTest extends AbstractTest
         self::assertInstanceOf(\Symfony\Component\Notifier\NotifierInterface::class, $app->get('bundles.notifier'));
     }
 
+    public function testMonologChannelsAreAvailable()
+    {
+        file_put_contents($this->basePath . '/config/bundles.php', '<?php return [
+            Symfony\Bundle\FrameworkBundle\FrameworkBundle::class => ["all" => true],
+            Symfony\Bundle\MonologBundle\MonologBundle::class => ["all" => true],
+        ];');
+        file_put_contents(
+            $this->basePath . '/config/packages/messenger.php',
+            '<?php use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+            return static function (ContainerConfigurator $container) {
+                $container->extension("monolog", [
+                    "channels" => ["payments"],
+                    "handlers" => ["main" => ["type" => "test"]],
+                ]);
+            };'
+        );
+        $app = $this->bootstrapBundles();
+
+        self::assertSame('app', $app->get('bundles.monolog.logger')->getName());
+        self::assertSame('payments', $app->get('bundles.monolog.logger.payments')->getName());
+        self::assertFalse($app->has('monolog.logger'));
+    }
+
     public function testCompiledContainerIsReused()
     {
         $this->bootstrapBundles();
