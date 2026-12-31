@@ -6,6 +6,7 @@ use Nip\Application\Application;
 use Nip\Application\Bootstrap\Bootstrapers\RegisterBundles;
 use Nip\Application\Bundles\Router;
 use Nip\Application\Tests\AbstractTest;
+use Nip\Application\Tests\Fixtures\Bundles\DemoController;
 use Nip\Container\Container;
 use Nip\Dispatcher\ActionDispatcherMiddleware;
 use Nip\Http\Kernel\Kernel as HttpKernel;
@@ -123,6 +124,27 @@ class RouterTest extends AbstractTest
         $kernel->handle(Request::create('/bytic/1'));
 
         self::assertSame(['demo.show', null], $routes);
+    }
+
+    public function testListenerCanChooseTheControllerOfARoute()
+    {
+        $app = $this->newApplication();
+        $kernel = $this->newKernel($app, $seen);
+        $app->get('event_dispatcher')->addListener(
+            KernelEvents::REQUEST,
+            function (RequestEvent $event) {
+                $attributes = $event->getRequest()->attributes;
+                if ($attributes->get('_route') === 'demo.late') {
+                    $attributes->set('_controller', [new DemoController(), 'show']);
+                }
+            }
+        );
+
+        $response = $kernel->handle(Request::create('/late/7'));
+
+        self::assertSame('demo.late 7 middleware', $response->getContent());
+        self::assertSame('yes', $response->headers->get('X-Middleware'));
+        self::assertSame('demo.show 7 middleware', $kernel->handle(Request::create('/demo/7'))->getContent());
     }
 
     public function testCacheFollowsTheRoutesInDebugModeOnly()

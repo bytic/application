@@ -1,6 +1,14 @@
 # Changelog
 
-## 2.4.0 - Unreleased
+## 2.4.1 - Unreleased
+
+### Fixed
+
+- Bundles can choose the controller of a route in a listener, as Symfony UX Live Component does. The request then goes
+  through the ByTIC middleware like others, so the session and the signed-in user are known. Before, it ended with "The
+  request has no controller".
+
+## 2.4.0 - 2026-12-31
 
 ### Added
 

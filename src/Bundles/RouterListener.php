@@ -17,10 +17,19 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *
  * In the ByTIC kernel the middleware does the actual routing. So this listener leaves ByTIC
  * routes and unknown paths alone, and takes its result back before the middleware starts.
+ *
+ * Some bundles have routes without a controller and choose it in a listener of their own, such as
+ * Symfony UX Live Component. The router then adds that controller to the route, see Router::matchRequest().
  */
 class RouterListener implements EventSubscriberInterface
 {
+    /** The attribute that holds the controller of a listener until the middleware has found the route */
+    public const CONTROLLER = '_listener_controller';
+
     private const MATCHED = '_early_route_attributes';
+
+    /** Parameters of ByTIC routes, which Symfony routes to controllers do not have */
+    private const BYTIC_PARAMETERS = ['module', 'controller', 'action'];
 
     private SymfonyRouterListener $listener;
 
@@ -64,19 +73,31 @@ class RouterListener implements EventSubscriberInterface
             self::MATCHED,
             array_keys(array_diff_key($request->attributes->all(), $before))
         );
-        if (!$request->attributes->has('_controller')) {
+        if (!$request->attributes->has('_controller') && $this->isByticRoute($request)) {
             $this->forget($request);
         }
     }
 
     public function onRequestListenersDone(RequestEvent $event): void
     {
+        $attributes = $event->getRequest()->attributes;
+        $matched = $attributes->all()[self::MATCHED] ?? null;
+        if ($matched !== null && $attributes->has('_controller') && !in_array('_controller', $matched, true)) {
+            $attributes->set(self::CONTROLLER, $attributes->get('_controller'));
+            $attributes->remove('_controller');
+        }
         $this->forget($event->getRequest());
     }
 
     public function onKernelFinishRequest(FinishRequestEvent $event): void
     {
         $this->listener->onKernelFinishRequest($event);
+    }
+
+    private function isByticRoute(Request $request): bool
+    {
+        // The query and the body do not count
+        return array_intersect(self::BYTIC_PARAMETERS, $request->attributes->all()[self::MATCHED] ?? []) !== [];
     }
 
     private function forget(Request $request): void
