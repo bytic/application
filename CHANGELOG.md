@@ -1,6 +1,17 @@
 # Changelog
 
-## 2.3.0 - Unreleased
+## 2.4.0 - Unreleased
+
+### Added
+
+- The channels of MonologBundle are available as `bundles.monolog.logger` and `bundles.monolog.logger.<channel>`, for
+  the `symfony` driver of `bytic/logger` 2.1.
+
+### Fixed
+
+- With `bytic/notifier` 2.1.1, notifications by e-mail use `config/mail.php` when `framework.mailer` has no DSN.
+
+## 2.3.0 - 2026-12-31
 
 ### Added
 
