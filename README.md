@@ -119,6 +119,11 @@ Symfony's redirect between `/path` and `/path/` is not done, as the ByTIC router
 are stored with the container, see above. When `config/bundles.php` exists, `config/routes.php`, `config/routes/` and
 the `config/reference.php` that Symfony generates are not loaded as configuration.
 
+### Records in controllers
+
+With FrameworkBundle and `bytic/orm` 2.2, a controller can ask for a record, as for an entity of Doctrine:
+`#[Route('/posts/{slug:post}')] public function show(Post $post)`. See the README of `bytic/orm`.
+
 ### Things to know
 
 - `framework.translator` is off by default, because `bytic/translation` provides `translator`.

@@ -1,6 +1,12 @@
 # Changelog
 
-## 2.2.0 - Unreleased
+## 2.3.0 - Unreleased
+
+### Added
+
+- With FrameworkBundle and `bytic/orm` 2.2, controllers can ask for a record of the route: `show(Post $post)`.
+
+## 2.2.0 - 2026-12-31
 
 ### Added
 

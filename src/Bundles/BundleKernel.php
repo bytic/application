@@ -7,9 +7,11 @@ use ByTIC\Queue\Messenger\JobMessageHandler;
 use Bytic\Scheduler\Symfony\EventMessageHandler;
 use Bytic\Scheduler\Symfony\EventScheduleProvider;
 use Nip\Application\Application;
+use Nip\Records\Symfony\HttpKernel\RecordValueResolver;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\RouteCollection;
@@ -129,6 +131,7 @@ class BundleKernel extends Kernel
 
     /**
      * Lets Symfony Messenger run the jobs of bytic/queue, and Symfony Scheduler the events of bytic/scheduler.
+     * Controllers can ask for the records of bytic/orm.
      */
     private function registerPackages(ContainerBuilder $container): void
     {
@@ -141,6 +144,15 @@ class BundleKernel extends Kernel
             if (interface_exists($needs) && class_exists($class)) {
                 $container->register($class, $class)->setAutoconfigured(true);
             }
+        }
+
+        // Before Symfony's own resolver, which gives the text of a route parameter with the name of the argument
+        if (interface_exists(ValueResolverInterface::class) && class_exists(RecordValueResolver::class)) {
+            $container->register(RecordValueResolver::class, RecordValueResolver::class)
+                ->addTag('controller.argument_value_resolver', [
+                    'priority' => 110,
+                    'name' => RecordValueResolver::class,
+                ]);
         }
     }
 
