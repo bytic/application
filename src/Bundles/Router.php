@@ -6,6 +6,7 @@ use Nip\Router\RequestContext as ByticRequestContext;
 use Nip\Router\Router as ByticRouter;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RequestContext;
 
 /**
@@ -49,5 +50,19 @@ class Router extends ByticRouter
         }
 
         parent::setContext($context);
+    }
+
+    /**
+     * With the controller that a listener of a bundle chose for a route that has none.
+     */
+    public function matchRequest(Request $request): array
+    {
+        $parameters = parent::matchRequest($request);
+        $controller = $request->attributes->get(RouterListener::CONTROLLER);
+        if ($controller !== null && !isset($parameters['_controller'])) {
+            $parameters['_controller'] = $controller;
+        }
+
+        return $parameters;
     }
 }
